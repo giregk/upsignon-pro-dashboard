@@ -144,7 +144,9 @@ class App extends React.Component {
       pageContent = <Users setIsLoading={this.setIsLoading} totalCount={this.state.nb_users} />;
       currentPage = 'users';
     } else if (path.startsWith(`/${bankId}/other`)) {
-      pageContent = <Other setIsLoading={this.setIsLoading} />;
+      pageContent = (
+        <Other setIsLoading={this.setIsLoading} isSuperadminPage={bankId === 'superadmin'} />
+      );
       currentPage = 'other';
     } else if (path.startsWith(`/${bankId}/shared_devices`)) {
       pageContent = (

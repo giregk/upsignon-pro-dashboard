@@ -222,15 +222,17 @@ class Other extends React.Component {
               {i18n.t('extract_database')}
             </a>
           </div>
-          <div>
-            <a
-              className="extractAction"
-              style={{ marginBottom: 20 }}
-              href={`${bankOrResellerServerUrl}/api/extract-admins`}
-            >
-              {i18n.t('extract_admins')}
-            </a>
-          </div>
+          {this.props.isSuperadminPage && (
+            <div>
+              <a
+                className="extractAction"
+                style={{ marginBottom: 20 }}
+                href={`${bankOrResellerServerUrl}/api/extract-admins`}
+              >
+                {i18n.t('extract_admins')}
+              </a>
+            </div>
+          )}
 
           <h2>{i18n.t('extract_emails_text')}</h2>
           <div className="extractorConfig">
