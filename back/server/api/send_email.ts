@@ -126,7 +126,7 @@ const getSelectedEmails = async (req: any, isSuperadminPage: boolean): Promise<s
           `SELECT email FROM users AS u
           WHERE (SELECT AGE(last_sync_date)
             FROM user_devices AS ud
-            WHERE ud.user_id=u.id ORDER BY last_sync_date DESC NULLS LAST LIMIT 1) > interval '$1 days'
+            WHERE ud.user_id=u.id ORDER BY last_sync_date DESC NULLS LAST LIMIT 1) > $1 * interval '1 day'
           ${isSuperadminPage ? '' : 'AND u.bank_id=$2'}
       `,
           isSuperadminPage
@@ -144,9 +144,7 @@ const getSelectedEmails = async (req: any, isSuperadminPage: boolean): Promise<s
         WHERE (SELECT COUNT(id) FROM user_devices WHERE device_unique_id=ud.device_unique_id)>1
         ${isSuperadminPage ? '' : 'AND ud.bank_id=$1'}
       `,
-          isSuperadminPage
-            ? [extractorUnusedDaysMin]
-            : [extractorUnusedDaysMin, req.proxyParamsBankId],
+          isSuperadminPage ? [] : [req.proxyParamsBankId],
         )
       ).rows.map((u) => u.email);
       emails.push(deviceSharedEmail);
