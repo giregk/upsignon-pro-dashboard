@@ -16,7 +16,10 @@ export const insert_admin = async (req: any, res: any): Promise<void> => {
     );
 
     const resellerId = req.proxyParamsResellerId;
-    if (req.session.adminRole !== 'superadmin') {
+    if (
+      req.session.adminRole !== 'superadmin' &&
+      req.session.adminRole !== 'restricted_superadmin'
+    ) {
       const isOwner = await hasResellerOwnership(req, resellerId);
       if (!isOwner) {
         res.sendStatus(401);

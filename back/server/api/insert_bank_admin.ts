@@ -6,9 +6,6 @@ import { updateSessionAddBank } from '../helpers/sessionStore';
 
 export const insert_bank_admin = async (req: any, res: any): Promise<void> => {
   try {
-    if (req.session.adminRole === 'restricted_superadmin') {
-      return res.status(401).end();
-    }
     const email = req.body.newEmail;
     if (typeof email !== 'string') return res.status(401).end();
 

@@ -1,7 +1,6 @@
 import React from 'react';
 import { baseUrlFetch, bankUrlFetch } from '../../helpers/urlFetch';
 import { i18n } from '../../i18n/i18n';
-import { isRestrictedSuperadmin } from '../../helpers/isRestrictedSuperadmin';
 import { toast } from 'react-toastify';
 
 // Props : setIsLoading, resellerId
@@ -90,7 +89,6 @@ class ResellerAdmins extends React.Component {
             alignItems: 'center',
             marginBottom: 20,
           }}
-          className={isRestrictedSuperadmin ? 'disabledUI' : null}
         >
           <input
             ref={(r) => {

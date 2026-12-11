@@ -94,13 +94,8 @@ class BankAdmins extends React.Component {
             }}
             placeholder="admin.email@domain.com"
             style={{ width: 300, marginRight: 10 }}
-            disabled={isRestrictedSuperadmin}
           />
-          <div
-            className={`action ${isRestrictedSuperadmin ? 'disabledUI' : ''}`}
-            style={{ marginLeft: 10 }}
-            onClick={this.insertBankAdmin}
-          >
+          <div className="action" style={{ marginLeft: 10 }} onClick={this.insertBankAdmin}>
             {i18n.t('settings_bank_admins_invite')}
           </div>
         </div>
