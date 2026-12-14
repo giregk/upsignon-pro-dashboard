@@ -43,6 +43,7 @@ const {
   HUBSPOT_USO_DIRECT_API_TOKEN,
   HUBSPOT_USO_DIRECT_FORM_ID,
   HUBSPOT_USO_DIRECT_NEWSLETTER_SUBSCRIPTION_ID,
+  IS_STAGING_SAAS,
 } = process.env;
 
 const USE_POSTFIX_BOOL = USE_POSTFIX === 'true';
@@ -75,9 +76,10 @@ export default {
   DKIM_KEY_SELECTOR,
   DKIM_PRIVATE_KEY,
   IS_SAAS: (BACKEND_URL || SERVER_URL)?.replace(/\/$/, '').endsWith('.upsignon.eu'),
-  IS_STAGING_SAAS: (BACKEND_URL || SERVER_URL)
-    ?.replace(/\/$/, '')
-    .endsWith('pro-staging.upsignon.eu/admin'),
+  // Explicit flag for staging SaaS environments whose URL is not pro-staging.upsignon.eu/admin
+  IS_STAGING_SAAS:
+    IS_STAGING_SAAS === 'true' ||
+    !!(BACKEND_URL || SERVER_URL)?.replace(/\/$/, '').endsWith('pro-staging.upsignon.eu/admin'),
   HUBSPOT_USO_MSP_PORTAL_ID,
   HUBSPOT_USO_MSP_API_TOKEN,
   HUBSPOT_USO_MSP_FORM_ID,
