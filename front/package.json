@@ -9,20 +9,20 @@
     "react-datepicker": "^9.1.0",
     "react-dom": "^19.3.1",
     "react-is": "^19.3.1",
-    "react-toastify": "^11.1.0",
-    "react-tooltip": "^6.0.9",
-    "recharts": "^3.10.1"
+    "react-toastify": "^11.2.0",
+    "react-tooltip": "^6.0.13",
+    "recharts": "^3.11.3"
   },
   "devDependencies": {
     "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
     "@types/react-datepicker": "^7.0.0",
-    "@vitejs/plugin-react": "^6.1.2",
-    "eslint": "^10.13.0",
-    "eslint-config-prettier": "^10.1.8",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-prettier": "^5.5.7",
     "postcss-normalize": "^13.0.1",
-    "prettier": "^3.9.10",
-    "vite": "^8.3.5"
+    "prettier": "^3.10.3",
+    "vite": "^8.4.4"
   },
   "scripts": {
     "start": "vite",
