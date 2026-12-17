@@ -313,8 +313,7 @@ export class MicrosoftEntraConfig extends React.Component {
           </div>
         )}
 
-        {/* Fonctionnalité passwordless temporairement masquée */}
-        {false && ssoEnabled && (
+        {ssoEnabled && (
           <div style={{ marginTop: 20, paddingTop: 20, borderTop: '1px solid grey' }}>
             <MsEntraPasswordlessCheckbox
               shamirConfigured={this.props.shamirConfigured}

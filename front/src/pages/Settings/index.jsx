@@ -148,7 +148,7 @@ class Settings extends React.Component {
               </div>
               <AllowedEmails
                 setIsLoading={this.props.setIsLoading}
-                ssoEnabled={false /* passwordless temporairement masqué */}
+                ssoEnabled={ssoEnabled}
                 shamirConfigured={shamirConfigured}
               />
               <MicrosoftEntraConfig
