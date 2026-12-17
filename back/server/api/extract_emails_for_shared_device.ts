@@ -1,3 +1,4 @@
+import { andBankScope } from '../helpers/bankScope';
 import { db } from '../helpers/db';
 import { logError } from '../helpers/logger';
 
@@ -7,6 +8,7 @@ export const extract_emails_for_shared_device = async (
   isSuperadminPage: boolean,
 ): Promise<void> => {
   try {
+    const params: any[] = [];
     const dbRes = await db.query(
       `
     SELECT
@@ -14,9 +16,9 @@ export const extract_emails_for_shared_device = async (
     FROM user_devices AS ud
     INNER JOIN users ON ud.user_id=users.id
     WHERE (SELECT COUNT(id) FROM user_devices WHERE device_unique_id=ud.device_unique_id)>1
-    ${isSuperadminPage ? '' : 'AND ud.bank_id=$1'}
+    ${andBankScope(req, isSuperadminPage, 'ud.bank_id', params)}
   `,
-      isSuperadminPage ? [] : [req.proxyParamsBankId],
+      params,
     );
     res.status(200).send(dbRes.rows.map((u) => u.email));
   } catch (e) {

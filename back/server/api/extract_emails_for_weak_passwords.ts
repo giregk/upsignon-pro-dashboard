@@ -1,3 +1,4 @@
+import { andBankScope } from '../helpers/bankScope';
 import { db } from '../helpers/db';
 import { logError } from '../helpers/logger';
 
@@ -8,11 +9,10 @@ export const extract_emails_for_weak_passwords = async (
 ): Promise<void> => {
   try {
     const nb = parseInt(req.query.minWeak, 10) || 1;
+    const params: any[] = [nb];
     const dbRes = await db.query(
-      `SELECT email FROM users WHERE nb_accounts_weak >= $1 ${
-        isSuperadminPage ? '' : 'AND bank_id=$2'
-      }`,
-      isSuperadminPage ? [nb] : [nb, req.proxyParamsBankId],
+      `SELECT email FROM users WHERE nb_accounts_weak >= $1${andBankScope(req, isSuperadminPage, 'bank_id', params)}`,
+      params,
     );
     res.status(200).send(dbRes.rows.map((u) => u.email));
   } catch (e) {

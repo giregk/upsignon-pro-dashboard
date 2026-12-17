@@ -1,3 +1,4 @@
+import { andBankScope, isResellerRequest } from '../helpers/bankScope';
 import { db } from '../helpers/db';
 import { logError } from '../helpers/logger';
 
@@ -7,10 +8,13 @@ export const extract_database = async (
   isSuperadminPage: boolean,
 ): Promise<void> => {
   try {
+    // superadmins and bank group admins see several banks => add the bank name
+    const withBankName = isSuperadminPage || isResellerRequest(req);
+    const params: any[] = [];
     const queryString = `
     SELECT
       u.email,
-      ${isSuperadminPage ? 'b.name AS bank_name,' : ''}
+      ${withBankName ? 'b.name AS bank_name,' : ''}
       ud.device_unique_id AS device_uid,
       ud.device_name AS device_name,
       ud.authorization_status AS authorization_status,
@@ -51,11 +55,11 @@ export const extract_database = async (
         HAVING sc.min_shares <= SUM(ARRAY_LENGTH(ss.closed_shares, 1))) as shamir_setup
     FROM users AS u
     INNER JOIN user_devices AS ud ON ud.user_id=u.id
-    ${isSuperadminPage ? 'INNER JOIN banks AS b ON u.bank_id=b.id' : ''}
-    ${isSuperadminPage ? '' : 'WHERE u.bank_id=$1'}
+    ${withBankName ? 'INNER JOIN banks AS b ON u.bank_id=b.id' : ''}
+    WHERE TRUE ${andBankScope(req, isSuperadminPage, 'u.bank_id', params)}
     ORDER BY u.email ASC, ud.created_at DESC
   `;
-    const dbRes = await db.query(queryString, isSuperadminPage ? [] : [req.proxyParamsBankId]);
+    const dbRes = await db.query(queryString, params);
 
     let csvContent = '';
     if (dbRes.rowCount && dbRes.rowCount > 0) {

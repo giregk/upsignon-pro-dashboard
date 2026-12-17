@@ -1,3 +1,4 @@
+import { andBankScope } from '../helpers/bankScope';
 import { db } from '../helpers/db';
 import { logError } from '../helpers/logger';
 
@@ -13,14 +14,15 @@ export const extract_emails_for_long_unused = async (
       // THAT'S IMPORTANT
       nbDays = 15;
     }
+    const params: any[] = [nbDays];
     const dbRes = await db.query(
       `SELECT email FROM users AS u
         WHERE (SELECT AGE(last_sync_date)
           FROM user_devices AS ud
           WHERE ud.user_id=u.id ORDER BY last_sync_date DESC NULLS LAST LIMIT 1) > $1 * interval '1 day'
-        ${isSuperadminPage ? '' : 'AND u.bank_id=$2'}
+        ${andBankScope(req, isSuperadminPage, 'u.bank_id', params)}
       `,
-      isSuperadminPage ? [nbDays] : [nbDays, req.proxyParamsBankId],
+      params,
     );
     res.status(200).send(dbRes.rows.map((u) => u.email));
   } catch (e) {

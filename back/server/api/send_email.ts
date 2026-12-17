@@ -1,3 +1,4 @@
+import { andBankScope } from '../helpers/bankScope';
 import { db } from '../helpers/db';
 import { logError } from '../helpers/logger';
 import { sendMails } from '../helpers/mailTransporter';
@@ -16,18 +17,12 @@ const filterManualEmailList = async (req: any, isSuperadminPage: boolean): Promi
   const dedupedEmails = Array.from(new Set(requestedEmails));
   if (dedupedEmails.length === 0) return [];
 
-  const allowedEmailsQuery = isSuperadminPage
-    ? `SELECT DISTINCT email
-       FROM users
-       WHERE lower(email) = ANY($1::text[])`
-    : `SELECT DISTINCT email
-       FROM users
-       WHERE lower(email) = ANY($1::text[])
-         AND bank_id=$2`;
-
+  const params: any[] = [dedupedEmails];
   const allowedEmailsRes = await db.query(
-    allowedEmailsQuery,
-    isSuperadminPage ? [dedupedEmails] : [dedupedEmails, req.proxyParamsBankId],
+    `SELECT DISTINCT email
+       FROM users
+       WHERE lower(email) = ANY($1::text[])${andBankScope(req, isSuperadminPage, 'bank_id', params)}`,
+    params,
   );
 
   return allowedEmailsRes.rows.map((u) => u.email);
@@ -76,75 +71,71 @@ const getSelectedEmails = async (req: any, isSuperadminPage: boolean): Promise<s
 
   let uniqueEmails: string[] = [];
   if (sendMailToAll) {
+    const params: any[] = [];
     uniqueEmails = (
       await db.query(
-        `SELECT DISTINCT email FROM users ${isSuperadminPage ? '' : 'WHERE bank_id=$1'}`,
-        isSuperadminPage ? [] : [req.proxyParamsBankId],
+        `SELECT DISTINCT email FROM users WHERE TRUE${andBankScope(req, isSuperadminPage, 'bank_id', params)}`,
+        params,
       )
     ).rows.map((u) => u.email);
   } else {
     const emails: string[][] = [];
     if (extractorDuplicateSelect) {
+      const params: any[] = [extractorDuplicateMin];
       const dupEmails = (
         await db.query(
-          `SELECT email FROM users WHERE nb_accounts_with_duplicated_password >= $1 ${
-            isSuperadminPage ? '' : 'AND bank_id=$2'
-          }`,
-          isSuperadminPage
-            ? [extractorDuplicateMin]
-            : [extractorDuplicateMin, req.proxyParamsBankId],
+          `SELECT email FROM users WHERE nb_accounts_with_duplicated_password >= $1${andBankScope(req, isSuperadminPage, 'bank_id', params)}`,
+          params,
         )
       ).rows.map((u) => u.email);
 
       emails.push(dupEmails);
     }
     if (extractorWeakSelect) {
+      const params: any[] = [extractorWeakMin];
       const weakEmails = (
         await db.query(
-          `SELECT email FROM users WHERE nb_accounts_weak >= $1 ${
-            isSuperadminPage ? '' : 'AND bank_id=$2'
-          }`,
-          isSuperadminPage ? [extractorWeakMin] : [extractorWeakMin, req.proxyParamsBankId],
+          `SELECT email FROM users WHERE nb_accounts_weak >= $1${andBankScope(req, isSuperadminPage, 'bank_id', params)}`,
+          params,
         )
       ).rows.map((u) => u.email);
       emails.push(weakEmails);
     }
     if (extractorMediumSelect) {
+      const params: any[] = [extractorMediumMin];
       const mediumEmails = (
         await db.query(
-          `SELECT email FROM users WHERE nb_accounts_weak >= $1 ${
-            isSuperadminPage ? '' : 'AND bank_id=$2'
-          }`,
-          isSuperadminPage ? [extractorMediumMin] : [extractorMediumMin, req.proxyParamsBankId],
+          `SELECT email FROM users WHERE nb_accounts_weak >= $1${andBankScope(req, isSuperadminPage, 'bank_id', params)}`,
+          params,
         )
       ).rows.map((u) => u.email);
       emails.push(mediumEmails);
     }
     if (extractorLongUnusedSelect) {
+      const params: any[] = [extractorUnusedDaysMin];
       const longUnusedEmails = (
         await db.query(
           `SELECT email FROM users AS u
           WHERE (SELECT AGE(last_sync_date)
             FROM user_devices AS ud
             WHERE ud.user_id=u.id ORDER BY last_sync_date DESC NULLS LAST LIMIT 1) > $1 * interval '1 day'
-          ${isSuperadminPage ? '' : 'AND u.bank_id=$2'}
+          ${andBankScope(req, isSuperadminPage, 'u.bank_id', params)}
       `,
-          isSuperadminPage
-            ? [extractorUnusedDaysMin]
-            : [extractorUnusedDaysMin, req.proxyParamsBankId],
+          params,
         )
       ).rows.map((u) => u.email);
       emails.push(longUnusedEmails);
     }
     if (extractorSharingDeviceSelect) {
+      const params: any[] = [];
       const deviceSharedEmail = (
         await db.query(
           `SELECT email FROM user_devices AS ud
         INNER JOIN users ON ud.user_id=users.id
         WHERE (SELECT COUNT(id) FROM user_devices WHERE device_unique_id=ud.device_unique_id)>1
-        ${isSuperadminPage ? '' : 'AND ud.bank_id=$1'}
+        ${andBankScope(req, isSuperadminPage, 'ud.bank_id', params)}
       `,
-          isSuperadminPage ? [] : [req.proxyParamsBankId],
+          params,
         )
       ).rows.map((u) => u.email);
       emails.push(deviceSharedEmail);

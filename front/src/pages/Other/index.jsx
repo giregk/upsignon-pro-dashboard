@@ -7,7 +7,7 @@ import './other.css';
 import { isRestrictedSuperadmin } from '../../helpers/isRestrictedSuperadmin';
 import { toast } from 'react-toastify';
 
-// Props = setIsLoading, isSuperadminPage
+// Props = setIsLoading, isSuperadminPage, embedded (rendered inside another page, e.g. a tab)
 class Other extends React.Component {
   emailExtractRef = null;
 
@@ -209,8 +209,8 @@ class Other extends React.Component {
 
   render() {
     return (
-      <div className="page">
-        <h1>{i18n.t('menu_other')}</h1>
+      <div className={this.props.embedded ? undefined : 'page'}>
+        {!this.props.embedded && <h1>{i18n.t('menu_other')}</h1>}
         <div>
           <h2>{i18n.t('extracts')}</h2>
           <div>

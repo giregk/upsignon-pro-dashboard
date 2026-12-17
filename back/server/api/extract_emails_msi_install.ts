@@ -1,3 +1,4 @@
+import { andBankScope } from '../helpers/bankScope';
 import { db } from '../helpers/db';
 import { logError } from '../helpers/logger';
 
@@ -7,13 +8,14 @@ export const extract_emails_msi_install = async (
   isSuperadminPage: boolean,
 ): Promise<void> => {
   try {
+    const params: any[] = [];
     const dbRes = await db.query(
       `SELECT email FROM users AS u
         INNER JOIN user_devices AS ud ON ud.user_id=u.id
         WHERE ud.install_type='msi'
-        ${isSuperadminPage ? '' : 'AND u.bank_id=$1'}
+        ${andBankScope(req, isSuperadminPage, 'u.bank_id', params)}
       `,
-      isSuperadminPage ? [] : [req.proxyParamsBankId],
+      params,
     );
     res.status(200).send(dbRes.rows.map((u) => u.email));
   } catch (e) {
