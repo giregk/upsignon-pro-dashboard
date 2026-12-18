@@ -14,22 +14,25 @@ export const get_users = async (req: any, res: any): Promise<void> => {
 
     // sortingType===2 filters on deactivated users, sortingType===3 filters on archived users.
     // Archived users are excluded from every other view.
-    const archivedFilterClause =
-      sortingType === 3 ? 'AND archived' : 'AND (archived IS NOT TRUE)';
-    const deactivatedFilterClause = sortingType === 2 ? 'AND deactivated' : '';
+    // Columns are qualified with the table alias because the main query joins banks,
+    // which also has a deactivated column.
+    const archivedFilterClause = (t: string) =>
+      sortingType === 3 ? `AND ${t}.archived` : `AND (${t}.archived IS NOT TRUE)`;
+    const deactivatedFilterClause = (t: string) =>
+      sortingType === 2 ? `AND ${t}.deactivated` : '';
 
     // COUNT USERS
     let userCount;
     if (isSearching) {
       const countUsersReq = await db.query(
         `SELECT COUNT(id) FROM users WHERE (email LIKE '%' || $1 || '%' OR id::varchar(5) LIKE $1 || '%') AND users.bank_id=$2
-        ${archivedFilterClause} ${deactivatedFilterClause}`,
+        ${archivedFilterClause('users')} ${deactivatedFilterClause('users')}`,
         [search, req.proxyParamsBankId],
       );
       userCount = parseInt(countUsersReq.rows[0].count, 10);
     } else {
       const countUsersReq = await db.query(
-        `SELECT COUNT(id) FROM users WHERE users.bank_id=$1 ${archivedFilterClause} ${deactivatedFilterClause}`,
+        `SELECT COUNT(id) FROM users WHERE users.bank_id=$1 ${archivedFilterClause('users')} ${deactivatedFilterClause('users')}`,
         [req.proxyParamsBankId],
       );
       userCount = parseInt(countUsersReq.rows[0].count, 10);
@@ -86,8 +89,8 @@ export const get_users = async (req: any, res: any): Promise<void> => {
   INNER JOIN banks AS b ON u.bank_id=b.id
   WHERE u.bank_id=$3
   ${isSearching ? "AND (u.email LIKE '%' || $4 || '%' OR u.id::varchar(5) LIKE $4 || '%')" : ''}
-  ${archivedFilterClause}
-  ${deactivatedFilterClause}
+  ${archivedFilterClause('u')}
+  ${deactivatedFilterClause('u')}
   ${
     sortingType === 0
       ? 'ORDER BY nb_accounts_with_duplicated_password DESC, nb_accounts_weak DESC, nb_accounts_medium DESC, u.email ASC'
